@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="item_description">O nome do pokemon é pokemon %s</string>
+    <string name="image_description">Esta é a imagem do %s</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="image_item_width">120.00dp</dimen>
+    <dimen name="size_spacing_large">24.00dp</dimen>
+    <dimen name="size_spacing_medium">16.00dp</dimen>
+    <dimen name="size_spacing_small">8.00dp</dimen>
+    <dimen name="title_text">16.00sp</dimen>
+</resources>

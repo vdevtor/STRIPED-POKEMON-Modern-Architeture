@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- preto com 12% -->
+    <color name="black_alpha">#1F000000</color>
+
+    <!-- preto com 100% -->
+    <color name="black">#000000</color>
+
+    <!-- cinza claro -->
+    <color name="white">#E6E3E3</color>
+
+    <!-- Dourado -->
+
+    <color name="gold">#29FF9800</color>
+
+</resources>
