@@ -1,13 +1,11 @@
 package com.vitorthemyth.data.repository
 
-import android.net.http.NetworkException
 import app.cash.turbine.test
 import com.vitorthemyth.data.remote.datasource.PokemonRemoteDataSource
 import com.vitorthemyth.data.remote.dto.PokemonListItemDto
 import com.vitorthemyth.data.remote.dto.PokemonPageResponseDto
 import com.vitorthemyth.domain.model.PokedexListEntry
 import com.vitorthemyth.domain.model.PokemonPage
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.single
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -16,7 +14,6 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
-import retrofit2.HttpException
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
