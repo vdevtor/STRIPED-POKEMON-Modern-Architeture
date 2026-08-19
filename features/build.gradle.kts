@@ -42,4 +42,12 @@ dependencies {
     // DI
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
+
+    //Tests
+    testImplementation(kotlin("test"))
+    testImplementation(libs.junit)
+    testImplementation(libs.mockito.kotlin)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
 }

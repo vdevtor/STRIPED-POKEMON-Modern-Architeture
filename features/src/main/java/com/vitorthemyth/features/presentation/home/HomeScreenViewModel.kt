@@ -14,108 +14,108 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
-internal class HomeScreenViewModel(
-    private val useCase: ObservePokemonPageUseCase
-) : ViewModel() {
+    internal class HomeScreenViewModel(
+        private val useCase: ObservePokemonPageUseCase
+    ) : ViewModel() {
 
-    private val _screenState = MutableStateFlow<HomeScreenState>(
-        HomeScreenState.Loading
-    )
-
-    val screenState = _screenState.asStateFlow()
-
-    private val currentItems =
-        mutableListOf<PokemonItemUi>()
-
-    private var nextOffset: Int? = INITIAL_OFFSET
-
-    private var isLoading = false
-
-    init {
-        loadNextPage()
-    }
-
-    fun loadNextPage() {
-        val offset = nextOffset ?: return
-
-        if (isLoading) return
-
-        isLoading = true
-
-        useCase(
-            ObservePokemonPageParams(
-                offset = offset,
-                limit = PAGE_SIZE
-            )
+        private val _screenState = MutableStateFlow<HomeScreenState>(
+            HomeScreenState.Loading
         )
-            .onEach { resource ->
-                handleResource(
-                    requestedOffset = offset,
-                    resource = resource
+
+        val screenState = _screenState.asStateFlow()
+
+        private val currentItems =
+            mutableListOf<PokemonItemUi>()
+
+        private var nextOffset: Int? = INITIAL_OFFSET
+
+        private var isLoading = false
+
+        init {
+            loadNextPage()
+        }
+
+        fun loadNextPage() {
+            val offset = nextOffset ?: return
+
+            if (isLoading) return
+
+            isLoading = true
+
+            useCase(
+                ObservePokemonPageParams(
+                    offset = offset,
+                    limit = PAGE_SIZE
                 )
-            }
-            .launchIn(viewModelScope)
-    }
+            )
+                .onEach { resource ->
+                    handleResource(
+                        requestedOffset = offset,
+                        resource = resource
+                    )
+                }
+                .launchIn(viewModelScope)
+        }
 
-    private fun handleResource(
-        requestedOffset: Int,
-        resource: Resource<PokemonPage>
-    ) {
-        when (resource) {
+        private fun handleResource(
+            requestedOffset: Int,
+            resource: Resource<PokemonPage>
+        ) {
+            when (resource) {
 
-            Resource.Loading -> {
-                if (currentItems.isEmpty()) {
+                Resource.Loading -> {
+                    if (currentItems.isEmpty()) {
+                        _screenState.value =
+                            HomeScreenState.Loading
+                    }
+                }
+
+                is Resource.Success -> {
+                    handleSuccess(
+                        requestedOffset = requestedOffset,
+                        page = resource.data
+                    )
+                }
+
+                is Resource.Error -> {
+                    isLoading = false
+
                     _screenState.value =
-                        HomeScreenState.Loading
+                        HomeScreenState.Error(
+                            message = resource.throwable.message
+                                ?: DEFAULT_ERROR_MESSAGE
+                        )
                 }
             }
+        }
 
-            is Resource.Success -> {
-                handleSuccess(
-                    requestedOffset = requestedOffset,
-                    page = resource.data
+        private fun handleSuccess(
+            requestedOffset: Int,
+            page: PokemonPage
+        ) {
+            val startIndex = currentItems.size
+
+            val newItems = page.items.mapIndexed { index, entry ->
+                entry.toUi(
+                    index = startIndex + index
                 )
             }
 
-            is Resource.Error -> {
-                isLoading = false
+            currentItems.addAll(newItems)
 
-                _screenState.value =
-                    HomeScreenState.Error(
-                        message = resource.throwable.message
-                            ?: DEFAULT_ERROR_MESSAGE
-                    )
-            }
-        }
-    }
+            nextOffset = page.nextOffset
+            isLoading = false
 
-    private fun handleSuccess(
-        requestedOffset: Int,
-        page: PokemonPage
-    ) {
-        val startIndex = currentItems.size
-
-        val newItems = page.items.mapIndexed { index, entry ->
-            entry.toUi(
-                index = startIndex + index
-            )
+            _screenState.value =
+                HomeScreenState.Success(
+                    items = currentItems.toList()
+                )
         }
 
-        currentItems.addAll(newItems)
-
-        nextOffset = page.nextOffset
-        isLoading = false
-
-        _screenState.value =
-            HomeScreenState.Success(
-                items = currentItems.toList()
-            )
+        private companion object {
+            const val INITIAL_OFFSET = 0
+            const val PAGE_SIZE = 20
+            const val DEFAULT_ERROR_MESSAGE =
+                "Something went wrong"
+        }
     }
-
-    private companion object {
-        const val INITIAL_OFFSET = 0
-        const val PAGE_SIZE = 20
-        const val DEFAULT_ERROR_MESSAGE =
-            "Something went wrong"
-    }
-}
