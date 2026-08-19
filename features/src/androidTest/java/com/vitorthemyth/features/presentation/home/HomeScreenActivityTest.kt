@@ -99,13 +99,9 @@ class HomeScreenActivityTest {
     fun successStateMustShowPokemonItems() {
         launchActivity<HomeScreenActivity>().use {
 
-            flow.value = Resource.Success(
-                createPokemonPage()
-            )
+            flow.value = Resource.Success(createPokemonPage())
 
-            onView(
-                withId(R.id.loader)
-            ).check(
+            onView(withId(R.id.loader)).check(
                 matches(
                     withEffectiveVisibility(
                         ViewMatchers.Visibility.GONE
@@ -126,6 +122,7 @@ class HomeScreenActivityTest {
             )
         }
     }
+
     @Test
     fun errorStateMustHideLoader() {
         launchActivity<HomeScreenActivity>().use {
@@ -146,8 +143,6 @@ class HomeScreenActivityTest {
         }
     }
 }
-
-
 
 private fun createPokemonPage(): PokemonPage {
     return PokemonPage(
